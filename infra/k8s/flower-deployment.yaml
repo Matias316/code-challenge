@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flower-deployment
+  labels:
+    app: flower
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flower
+  template:
+    metadata:
+      labels:
+        app: flower
+    spec:
+      containers:
+        - name: flower
+          image: codechallenge-api:latest
+          imagePullPolicy: Never
+          command: ["poetry", "run", "celery", "-A", "codechallenge.tasks.celery_app", "flower"]
+          ports:
+            - containerPort: 5555
+          env:
+            - name: CELERY_BROKER_URL
+              value: "amqp://guest:guest@rabbitmq:5672//"
+

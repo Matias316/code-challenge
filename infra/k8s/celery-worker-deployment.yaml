@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-worker-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: celery
+  template:
+    metadata:
+      labels:
+        app: celery
+    spec:
+      containers:
+        - name: worker
+          image: codechallenge-api:latest
+          imagePullPolicy: Never
+          command: ["poetry", "run", "celery", "-A", "codechallenge.tasks.celery_app", "worker", "--loglevel=info"]
+          envFrom:
+            - configMapRef:
+                name: codechallenge-config
+            - secretRef:
+                name: codechallenge-secrets

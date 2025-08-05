@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: codechallenge-deployment
+  labels:
+    app: codechallenge
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: codechallenge
+  template:
+    metadata:
+      labels:
+        app: codechallenge
+    spec:
+      containers:
+        - name: codechallenge-api
+          image: codechallenge-api:latest
+          imagePullPolicy: Never
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: codechallenge-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: codechallenge-secrets
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: codechallenge-secrets
+                  key: POSTGRES_DB
+          envFrom:
+            - configMapRef:
+                name: codechallenge-config
+            - secretRef:
+                name: codechallenge-secrets
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

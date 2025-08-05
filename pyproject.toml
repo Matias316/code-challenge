@@ -1,0 +1,29 @@
+[tool.poetry]
+name = "codechallenge"
+version = "0.1.0"
+description = "Service that integrates plans from an external provider into a marketplace"
+authors = ["Matias Antiñanco <matias.antinanco@gmail.com>"]
+packages = [{ include = "codechallenge", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.111.0"
+uvicorn = { extras = ["standard"], version = "^0.29.0" }
+sqlalchemy = "^2.0.41"
+celery = "^5.5.3"
+dotenv = "^0.9.9"
+psycopg2-binary = "^2.9.10"
+pydantic = "^2.11.7"
+ruff = "^0.12.1"
+black = "^25.1.0"
+
+[tool.poetry.scripts]
+start = "codechallenge.main:main"
+
+[tool.poetry.group.test.dependencies]
+pytest = "^8.4.1"
+pytest-cov = "^6.2.1"
+httpx = "^0.28.1"
+
+[tool.poetry.group.dev.dependencies]
+flower = "^2.0.1"

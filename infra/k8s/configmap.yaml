@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: codechallenge-config
+data:
+  PROVIDER_URL: <provider_url>
+  PROVIDER_MAX_RETRIES: "3"
+  PROVIDER_RETRY_DELAY: "2"
+  PROVIDER_TIMEOUT: "10"
+  USE_SQLITE: "false"
+  LOG_LEVEL: "info"

@@ -1,0 +1,81 @@
+version: "3.11"
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: poetry run uvicorn codechallenge.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ../src:/app/src
+      - ../.env:/app/.env
+    env_file:
+      - ../.env
+    environment:
+      USE_SQLITE: "false"
+    working_dir: /app/src
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - rabbitmq
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: codechallengedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  celery-worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      CELERY_BROKER_CONNECTION_RETRY: "True"
+      CELERY_BROKER_CONNECTION_MAX_RETRIES: "100"
+      CELERY_BROKER_CONNECTION_RETRY_DELAY: "5"
+      USE_SQLITE: "false"
+      POSTGRES_HOST: db
+    command: celery -A codechallenge.tasks.celery_app worker --loglevel=info
+    depends_on:
+      - db
+      - rabbitmq
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      USE_SQLITE: "false"
+      POSTGRES_HOST: db
+    command: celery -A codechallenge.tasks.celery_app beat --loglevel=info
+    depends_on:
+      - db
+      - rabbitmq
+
+  flower:
+    image: mher/flower
+    environment:
+      CELERY_BROKER_URL: pyamqp://guest@rabbitmq//
+      FLOWER_UNAUTHENTICATED_API: "true"
+    ports:
+      - "5555:5555"
+    depends_on:
+      - rabbitmq
+
+volumes:
+  pgdata:
